@@ -98,6 +98,15 @@ export async function getPublicPortfolioData(): Promise<PortfolioData> {
         .order('sort_order', { ascending: true }),
     ]);
 
+    if (
+      profileRes.error &&
+      settingsRes.error &&
+      projectsRes.error &&
+      skillsRes.error
+    ) {
+      return FALLBACK_PORTFOLIO_DATA;
+    }
+
     return {
       isSupabaseConfigured: true,
       profile: (profileRes.data as Profile | null) ?? FALLBACK_PORTFOLIO_DATA.profile,

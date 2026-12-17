@@ -5,17 +5,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, FolderGit2, Layers } from 'lucide-react';
 import { GithubIcon } from '@/components/icon-mapper';
-import { getPublicPortfolioData, getPublishedProjectBySlug } from '@/lib/portfolio-data';
+import { getPublishedProjectBySlug } from '@/lib/portfolio-data';
 import { Navbar } from '@/components/portfolio/Navbar';
 import { Footer } from '@/components/portfolio/Footer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { sanitizeExternalUrl } from '@/lib/validation';
-
-export async function generateStaticParams() {
-  const data = await getPublicPortfolioData();
-  return data.projects.map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -33,7 +28,12 @@ export async function generateMetadata({
   };
 }
 
-async function ProjectDetailContent({ slug }: { slug: string }) {
+async function ProjectDetailContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const { project, allProjects, settings, profile } =
     await getPublishedProjectBySlug(slug);
 
@@ -203,13 +203,11 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
   );
 }
 
-export default async function ProjectDetailPage({
+export default function ProjectDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-
   return (
     <Suspense
       fallback={
@@ -218,7 +216,7 @@ export default async function ProjectDetailPage({
         </div>
       }
     >
-      <ProjectDetailContent slug={slug} />
+      <ProjectDetailContent params={params} />
     </Suspense>
   );
 }
